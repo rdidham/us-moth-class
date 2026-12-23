@@ -1,0 +1,21 @@
+---
+import { faWhatsapp } from '@fortawesome/free-brands-svg-icons';
+import Icon from './Icon.astro';
+
+const { size = 26 } = Astro.props;
+---
+<a href="#getting-started" aria-label="US Moth Class WhatsApp">
+  <Icon icon={faWhatsapp} size={size} />
+</a>
+
+<style>
+  a {
+    display: inline-grid;
+    place-items: center;
+    color: #25c967;
+    vertical-align: middle;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  a:hover { color: #16944a; }
+</style>

@@ -1,0 +1,107 @@
+---
+import { Image } from 'astro:assets';
+import sailing from '../../static/Saturday - Watermark-18_edited.jpg';
+import WhatsApp from './WhatsApp.astro';
+
+const address = 'usamothclass@gmail.com';
+---
+<section id="contact">
+  <div class="panel">
+    <h2>Contact Us</h2>
+    <p>Interested in learning more about the US Moth Class? Feel free to reach out!</p>
+    <div class="whatsapp"><WhatsApp /></div>
+    <form action={`mailto:${address}`} method="post" enctype="text/plain">
+      <label>Name *
+        <input name="name" autocomplete="name" placeholder="Enter your name" maxlength="100" required />
+      </label>
+      <label>Email *
+        <input name="email" type="email" autocomplete="email" placeholder="Enter your email" maxlength="250" required />
+      </label>
+      <label>Subject
+        <input name="subject" placeholder="Type the subject" />
+      </label>
+      <label>Message
+        <textarea name="message" placeholder="Type your message here..."></textarea>
+      </label>
+      <button class="button filled" type="submit" aria-describedby="mail-note">Submit</button>
+      <small id="mail-note">Opens your email app to send to <a href={`mailto:${address}`}>{address}</a>.</small>
+    </form>
+  </div>
+  <Image src={sailing} widths={[640, 960, 1600]} sizes="(max-width: 759px) 100vw, 50vw" alt="Two Moths foiling side by side near shore" />
+</section>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#contact form')!;
+  const subject = form.querySelector<HTMLInputElement>('input[name="subject"]')!;
+  document.querySelectorAll<HTMLAnchorElement>('[data-subject]').forEach(link => {
+    link.addEventListener('click', () => {
+      if (!subject.value || subject.value === subject.defaultValue) {
+        subject.defaultValue = subject.value = link.dataset.subject!;
+      }
+    });
+  });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const fields = new FormData(form);
+    const body = `${fields.get('message')}\n\n${fields.get('name')}\n${fields.get('email')}`;
+    const title = subject.value.trim() || 'US Moth Class inquiry';
+    window.location.href = `${form.action}?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+  });
+</script>
+
+<style>
+  section {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin: 105px clamp(24px, 8vw - 35px, 80px) 40px;
+    background: var(--mist);
+  }
+  .panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 126px 24px 20px;
+    min-height: 905px;
+  }
+  p, form { width: min(100%, 460px); }
+  p { margin-top: 27px; }
+  .whatsapp { margin: 19px 0 55px; }
+  img { width: 100%; height: 100%; object-fit: cover; min-height: 0; }
+  form { text-align: left; }
+  label { display: block; line-height: 1; margin-bottom: 10px; }
+  input, textarea {
+    display: block;
+    width: 100%;
+    height: 50px;
+    margin-top: 3px;
+    border: 1px solid var(--ink);
+    border-radius: 0;
+    color: inherit;
+    padding: 3px 6px;
+    background: transparent;
+    font: inherit;
+    line-height: 1.875;
+  }
+  textarea { height: 131px; padding-top: 10px; resize: vertical; }
+  ::placeholder { opacity: 1; color: inherit; }
+  button {
+    display: block;
+    margin: 30px 0 0 auto;
+    width: 142px;
+    min-height: 47px;
+    font: bold 15px Helvetica, Arial, sans-serif;
+  }
+  small { display: block; margin-top: 14px; text-align: center; line-height: 1.5; font-size: 13px; }
+  small a { text-decoration: underline; }
+  @media (max-width: 759px) {
+    section { display: flex; flex-direction: column-reverse; margin: 0; }
+    img { height: min(68.75vw, 390px); }
+    .panel { min-height: 0; padding: 2.8em 3.125vw 1.5em; }
+    .whatsapp { order: 1; margin: 2.2em 0 0; }
+    p { margin: 1.5em 0 2em; }
+    label { font-size: max(16px, 1em); margin-bottom: 0.65em; }
+    input { height: 3.15em; }
+    textarea { height: 8.5em; }
+    button { margin-top: 0.7em; width: 100%; min-height: 3.3em; }
+  }
+</style>

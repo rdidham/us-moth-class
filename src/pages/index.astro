@@ -1,0 +1,88 @@
+---
+import { Image, getImage } from 'astro:assets';
+import Header from '../components/Header.astro';
+import Resources from '../components/Resources.astro';
+import Contact from '../components/Contact.astro';
+import logo from '../../static/70146933_2966329023437179_7021113202050072576_n.png';
+import fleet from '../../static/Sunday - Watermark-90 (1).jpg';
+import worlds from '../../static/Tues - Watermark-18 (1).jpg';
+import racing from '../../static/DSC_1880.jpg';
+import '../styles/site.css';
+
+const favicon = await getImage({ src: logo, width: 64, format: 'png' });
+const westCoastEvents = [
+  ['New Years Day Race', 'Jan 1, SDYC, San Diego'],
+  ['SD Winter Series', 'Feb 20-21, CYC, San Diego'],
+  ['High Performance Midwinters', 'Mar 19-21, ABYC, Long Beach'],
+  ['Long Beach Spring Classic', 'Apr 10-11, ABYC, Long Beach'],
+  ['Pacific Coast Championship / AFR', 'May 29-30, KYC, Kaneohe'],
+  ["Bangin' the Corners Cup", 'Aug 19, KYC, Kaneohe'],
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Home | US Moth Class Association</title>
+    <meta name="description" content="US Moth Class Association regattas, North Americans and Worlds dates, regional events, used boats, shipping, and class membership." />
+    <link rel="icon" href={favicon.src} />
+  </head>
+  <body>
+    <a href="#main" class="skip">Skip to main content</a>
+    <Header />
+    <main id="main">
+      <section class="hero">
+        <Image src={fleet} widths={[800, 1200, 1600]} sizes="(max-width: 759px) 155vw, 100vw"
+          alt="A fleet of American Moths foiling during the North American Championship" quality={88} loading="eager" fetchpriority="high" />
+        <h1>Welcome to the US Moth Class Association</h1>
+      </section>
+      <section id="worlds">
+        <h2>Moth Worlds / NAs</h2>
+        <p>The 2027 Moth NAs will be held immediately prior to the 2027 Moth World Championship at Kaneohe Yacht Club.<br />More information to follow</p>
+        <p>Moth NAs: August 21-22<br />Moth Worlds: Aug 24-29</p>
+        <Image src={worlds} widths={[600, 1200]} sizes="(max-width: 759px) 90vw, 600px"
+          alt="Moth sailors racing against a backdrop of cloud-covered mountains" quality={85} />
+      </section>
+      <section id="regional-events">
+        <Image src={racing} widths={[1000, 1600, 2400]} sizes="(max-width: 759px) 310vw, 100vw" alt="" />
+        <h2>Regional Events</h2>
+        <div class="coasts">
+          <div>
+            <h3>West Coast Events 2027</h3>
+            <ul>
+              {westCoastEvents.map(([event, details]) => <li><strong>{event}:</strong> {details}</li>)}
+            </ul>
+          </div>
+          <div>
+            <h3>East Coast Events 2026</h3>
+            <ul><li>TBD, join Miami and Newport WhatsApp groups for sailing details</li></ul>
+          </div>
+        </div>
+      </section>
+      <Resources />
+      <section id="dues">
+        <h2>Moth Class Dues</h2>
+        <p>To race in either North Americans or Worlds, you must be a paid member of the US class. This can be done via credit/debit card, PayPal, or Venmo using the link below.</p>
+        <a class="button filled" href="https://www.paypal.com/ncp/payment/XNGJBWKAAGYPJ" target="_blank" rel="noopener noreferrer">Pay US Class Dues</a>
+      </section>
+      <Contact />
+    </main>
+    <footer>©2025 by US Moth Class Association.</footer>
+    <script>
+      const hero = document.querySelector<HTMLElement>('.hero')!;
+      const photo = hero.querySelector('img')!;
+      const parallax = matchMedia('(min-width: 760px) and (prefers-reduced-motion: no-preference)');
+      function positionPhoto() {
+        const { top, height } = hero.getBoundingClientRect();
+        // Keep the photo covering the section even in a very tall viewport.
+        const offset = Math.max(-top * 0.8, Math.min(0, innerHeight - height - top));
+        photo.style.transform = parallax.matches ? `translateY(${Math.min(offset, height)}px)` : '';
+      }
+      positionPhoto();
+      window.addEventListener('scroll', positionPhoto, { passive: true });
+      window.addEventListener('resize', positionPhoto);
+      parallax.addEventListener('change', positionPhoto);
+    </script>
+  </body>
+</html>

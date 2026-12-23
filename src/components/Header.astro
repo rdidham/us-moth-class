@@ -1,0 +1,156 @@
+---
+import { Image } from 'astro:assets';
+import { faBars, faXmark } from '@fortawesome/free-solid-svg-icons';
+import logo from '../../static/70146933_2966329023437179_7021113202050072576_n.png';
+import Icon from './Icon.astro';
+import WhatsApp from './WhatsApp.astro';
+
+const links = [
+  { name: 'Home', href: '#home' },
+  { name: 'Worlds / North Americans', href: '#worlds' },
+  { name: 'Regional Events', href: '#regional-events' },
+  { name: 'Getting Into the Class', href: '#getting-started' },
+  { name: 'Class Dues', href: '#dues' },
+  { name: 'Contact', href: '#contact' },
+];
+---
+<header id="home">
+  <div class="social"><WhatsApp size={20} /></div>
+  <div class="bar">
+    <a href="#home" aria-label="US Moth Class Association home">
+      <Image src={logo} width={242} alt="" loading="eager" class="logo" />
+    </a>
+    <nav aria-label="Main" class="desktop">
+      {links.slice(0, -2).map(({ name, href }) => (
+        <a href={href}>{name}</a>
+      ))}
+      <details>
+        <summary>More</summary>
+        <div class="dropdown">
+          {links.slice(-2).map(({ name, href }) => <a href={href}>{name}</a>)}
+        </div>
+      </details>
+    </nav>
+    <button type="button" aria-label="Open navigation menu" aria-haspopup="dialog" aria-controls="mobile-menu">
+      <Icon icon={faBars} size={28} />
+    </button>
+  </div>
+  <dialog id="mobile-menu" aria-label="Navigation">
+    <button type="button" aria-label="Close navigation menu"><Icon icon={faXmark} size={30} /></button>
+    <nav aria-label="Mobile">
+      {links.map(({ name, href }) => (
+        <a href={href}>{name}</a>
+      ))}
+    </nav>
+    <WhatsApp />
+  </dialog>
+</header>
+
+<script>
+  const menu = document.querySelector<HTMLDialogElement>('#mobile-menu')!;
+  document.querySelector('[aria-controls="mobile-menu"]')!.addEventListener('click', () => menu.showModal());
+  matchMedia('(min-width: 960px)').addEventListener('change', () => menu.close());
+  menu.addEventListener('click', event => {
+    if ((event.target as Element).closest('a, button')) menu.close();
+  });
+  const more = document.querySelector<HTMLDetailsElement>('header details')!;
+  let openedOnHover = false;
+  more.addEventListener('pointerenter', event => {
+    if (event.pointerType === 'mouse' && !more.open) {
+      openedOnHover = more.open = true;
+    }
+  });
+  more.querySelector('summary')!.addEventListener('click', event => {
+    if (openedOnHover && more.open && event.detail) event.preventDefault();
+    openedOnHover = false;
+  });
+  more.addEventListener('pointerleave', () => {
+    if (!more.matches(':focus-within')) more.open = false;
+  });
+  more.addEventListener('focusout', event => {
+    if (!more.contains(event.relatedTarget as Node)) more.open = false;
+  });
+  document.addEventListener('click', event => {
+    if (!(event.target as Element).closest('header summary')) more.open = false;
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && more.open) {
+      more.open = false;
+      more.querySelector('summary')!.focus();
+    }
+  });
+</script>
+
+<style>
+  header { --gutter: clamp(28px, 7vw - 20px, 80px); }
+  .social {
+    height: 69px;
+    padding: 22px calc(var(--gutter) - 12px) 0;
+    text-align: right;
+    border-bottom: 1px solid var(--ink);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 21px var(--gutter) 30px;
+  }
+  .logo { width: 121px; height: auto; }
+  .desktop {
+    display: flex;
+    margin-right: -10px;
+    font-size: 14px;
+    letter-spacing: -0.012em;
+    line-height: 31px;
+  }
+  nav a, summary { display: block; padding: 0 10px; }
+  nav a:hover, summary:hover { color: var(--sea); }
+  details { position: relative; }
+  summary { list-style: none; cursor: pointer; }
+  summary::-webkit-details-marker { display: none; }
+  .dropdown {
+    position: absolute;
+    z-index: 1;
+    top: 100%;
+    right: 0;
+    width: max-content;
+    background: white;
+    text-align: right;
+  }
+  button { display: none; }
+  dialog {
+    border: 0;
+    padding: 4.5rem 1rem;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    color: var(--ink);
+    text-align: center;
+  }
+  dialog nav {
+    font: 200 clamp(18px, 6vw, 24px) / 1.3 'Work Sans Variable', sans-serif;
+    margin-bottom: 1.75rem;
+  }
+  dialog a { padding: 0.65em 0; }
+  @media (max-width: 959px) {
+    .desktop, .social { display: none; }
+    .bar {
+      position: relative;
+      justify-content: center;
+      padding: 0;
+      height: clamp(100px, 31.25vw, 125px);
+    }
+    .logo { width: clamp(40px, 12.5vw, 56px); }
+    button {
+      display: grid;
+      place-items: center;
+      position: absolute;
+      right: 5vw;
+      top: clamp(25px, 8vw, 39px);
+      width: 48px;
+      height: 48px;
+    }
+    :global(html:has(#mobile-menu[open])) { overflow: hidden; }
+  }
+</style>

@@ -1,0 +1,61 @@
+---
+import { Image } from 'astro:assets';
+import { faThumbsUp } from '@fortawesome/free-regular-svg-icons';
+import { faTruckFast } from '@fortawesome/free-solid-svg-icons';
+import redMoth from '../../static/1280px-Moth_red.svg.png';
+import Icon from './Icon.astro';
+---
+<section id="getting-started">
+  <h2>Getting Into the Moth Class</h2>
+  <div class="resources">
+    <article>
+      <Icon icon={faThumbsUp} />
+      <h3>US Moth Class WhatsApp</h3>
+      <p>Joining the US Moth Class's WhatsApp Community is the best way to stay up to date with what's happening. There are sub-groups for local fleets, regattas, and many other topics.</p>
+      <button type="button" class="button" disabled title="WhatsApp invitations are currently unavailable">Join Group</button>
+    </article>
+    <article>
+      <Image src={redMoth} width={100} alt="" />
+      <h3>Used Boats For Sale</h3>
+      <p>For many people looking to get into moth sailing, a well-prepared used boat is the best place to start. Check out the Moth Buy &amp; Sell Facebook marketplace to get a feel for what boats are in your price range and feel free to reach out using the contact us tool at the bottom of this page if you have questions about what to look for when buying a used boat. Keep in mind that international shipping is easy to arrange using our freight partner!</p>
+      <a class="button" href="https://www.facebook.com/groups/399647313568164" target="_blank" rel="noopener noreferrer">Moth Buy &amp; Sell</a>
+    </article>
+    <article>
+      <Icon icon={faTruckFast} />
+      <h3>Shipping/Freight Logistics</h3>
+      <p>One of the coolest aspects of the Moth is the fact it can be disassembled and packed into an 11 foot long box for easy shipping! If you're looking to send your boat to a regatta or buy a used boat and need it delivered, shipping is simple thanks to our freight partner, Saturn Freight Systems. They handle everything from regional ground freight to international air freight. Use the contact us tool at the bottom of the page to get put in contact with a Saturn Freight representative.</p>
+      <a class="button" href="#contact" data-subject="Shipping/Freight Quote">Request A Quote</a>
+    </article>
+  </div>
+</section>
+
+<style>
+  section { padding: 120px 24px 104px; }
+  .resources {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+    max-width: 1138px;
+    margin: 136px auto 0;
+  }
+  article {
+    display: grid;
+    grid-template-rows: 107px minmax(99px, auto) 1fr auto;
+    justify-items: center;
+    align-items: start;
+    color: var(--sea);
+  }
+  img { width: 40px; height: 40px; object-fit: cover; }
+  p { color: var(--ink); max-width: 300px; }
+  .button { margin-top: 55px; min-width: 153px; }
+  @media (max-width: 959px) {
+    section { padding: 1.4em 6.25vw 2.5em; }
+    .resources { grid-template-columns: 1fr; margin-top: 3.8em; gap: 3.8em; }
+    article { display: flex; flex-direction: column; align-items: center; }
+    article > :is(img, :global(svg)) { width: 2.85rem; height: 2.85rem; }
+    h3 { margin: 2.7em 0 0.7em; }
+    p { max-width: 440px; }
+    .button { margin-top: 1em; min-width: 0; padding-inline: 1.5em; min-height: 3.2em; }
+    button:disabled { margin-top: 3em; }
+  }
+</style>
