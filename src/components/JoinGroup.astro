@@ -1,0 +1,156 @@
+---
+const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY?.trim();
+const subject = 'US Moth Class WhatsApp invite';
+---
+<div class="join">
+  {siteKey && (
+    <button type="button" class="button" data-sitekey={siteKey} aria-haspopup="dialog" hidden>
+      Join Group
+    </button>
+  )}
+  <a class="button fallback" href="#contact" data-subject={subject}>Request Invite</a>
+  <dialog aria-labelledby="join-title" aria-describedby="join-status">
+    <h3 id="join-title">Join US Moth Class WhatsApp</h3>
+    <p id="join-status" role="status"></p>
+    <div class="challenge"></div>
+    <div class="error" hidden>
+      <button class="button retry" type="button">Try again</button>
+      <a href="#contact" data-subject={subject}>Request an invite by email</a>
+    </div>
+    <form method="dialog"><button type="submit">Cancel</button></form>
+  </dialog>
+</div>
+
+<script>
+  type Turnstile = {
+    render: (element: HTMLElement, options: Record<string, unknown>) => string;
+    remove: (id: string) => void;
+  };
+  const browser = window as Window & { turnstile?: Turnstile };
+  const join = document.querySelector<HTMLButtonElement>('.join [data-sitekey]');
+  const dialog = document.querySelector<HTMLDialogElement>('.join dialog')!;
+  const status = dialog.querySelector<HTMLElement>('#join-status')!;
+  const challenge = dialog.querySelector<HTMLElement>('.challenge')!;
+  const error = dialog.querySelector<HTMLElement>('.error')!;
+  const retry = dialog.querySelector<HTMLButtonElement>('.retry')!;
+
+  // Only contact Cloudflare when someone asks to join.
+  function loadWidget(): Promise<Turnstile> {
+    if (browser.turnstile) return Promise.resolve(browser.turnstile);
+    return new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      const timeout = setTimeout(() => {
+        script.remove();
+        reject();
+      }, 12000);
+      script.onload = () => {
+        clearTimeout(timeout);
+        if (browser.turnstile) resolve(browser.turnstile);
+        else reject();
+      };
+      script.onerror = () => {
+        clearTimeout(timeout);
+        script.remove();
+        reject();
+      };
+      document.head.append(script);
+    });
+  }
+
+  let active: AbortController | undefined;
+  let widget: string | undefined;
+  function stop() {
+    active?.abort();
+    if (widget !== undefined) browser.turnstile?.remove(widget);
+    widget = undefined;
+  }
+
+  async function start() {
+    stop();
+    active = new AbortController();
+    const { signal } = active;
+    error.hidden = true;
+    status.textContent = 'Complete the security check to open WhatsApp.';
+    function failed() {
+      if (signal.aborted) return;
+      stop();
+      status.textContent = 'We couldn’t verify your request.';
+      error.hidden = false;
+      retry.focus();
+    }
+    async function verify(token: string) {
+      if (signal.aborted) return;
+      status.textContent = 'Verifying your request…';
+      try {
+        const response = await fetch('/api/whatsapp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token }),
+          signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
+          redirect: 'error',
+        });
+        if (!response.ok) return failed();
+        const { invite } = await response.json();
+        if (new URL(invite).origin !== 'https://chat.whatsapp.com') return failed();
+        if (signal.aborted || !dialog.open) return;
+        dialog.close();
+        window.location.assign(invite);
+      } catch {
+        failed();
+      }
+    }
+    try {
+      const turnstile = await loadWidget();
+      if (signal.aborted) return;
+      widget = turnstile.render(challenge, {
+        sitekey: join!.dataset.sitekey,
+        action: 'whatsapp_join',
+        theme: 'light',
+        size: challenge.clientWidth < 300 ? 'compact' : 'normal',
+        retry: 'never',
+        callback: verify,
+        'error-callback': failed,
+        'expired-callback': failed,
+        'timeout-callback': failed,
+        'unsupported-callback': failed,
+      });
+    } catch {
+      failed();
+    }
+  }
+
+  if (join) {
+    join.hidden = false;
+    document.querySelector<HTMLAnchorElement>('.join .fallback')!.hidden = true;
+    join.addEventListener('click', () => {
+      dialog.showModal();
+      start();
+    });
+    retry.addEventListener('click', start);
+    error.querySelector('a')!.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', stop);
+  }
+</script>
+
+<style>
+  .join { margin-top: 55px; }
+  .button { min-width: 153px; }
+  [hidden] { display: none; }
+  dialog {
+    color: var(--ink);
+    border: 0;
+    padding: 2rem 1.25rem 1.25rem;
+    width: min(420px, 94vw);
+    text-align: center;
+  }
+  dialog::backdrop { background: rgb(0 39 38 / 55%); }
+  p { margin-top: 0.75rem; line-height: 1.5; }
+  .challenge { display: grid; justify-items: center; margin-block: 1.25rem; }
+  .error a { display: block; text-decoration: underline; margin-top: 1rem; }
+  form button { min-height: 44px; text-decoration: underline; }
+  @media (max-width: 959px) {
+    .join { margin-top: 1em; }
+    .button { min-width: 0; padding-inline: 1.5em; min-height: 3.2em; }
+  }
+</style>

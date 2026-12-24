@@ -4,6 +4,7 @@ import { faThumbsUp } from '@fortawesome/free-regular-svg-icons';
 import { faTruckFast } from '@fortawesome/free-solid-svg-icons';
 import redMoth from '../../static/1280px-Moth_red.svg.png';
 import Icon from './Icon.astro';
+import JoinGroup from './JoinGroup.astro';
 ---
 <section id="getting-started">
   <h2>Getting Into the Moth Class</h2>
@@ -12,7 +13,7 @@ import Icon from './Icon.astro';
       <Icon icon={faThumbsUp} />
       <h3>US Moth Class WhatsApp</h3>
       <p>Joining the US Moth Class's WhatsApp Community is the best way to stay up to date with what's happening. There are sub-groups for local fleets, regattas, and many other topics.</p>
-      <button type="button" class="button" disabled title="WhatsApp invitations are currently unavailable">Join Group</button>
+      <JoinGroup />
     </article>
     <article>
       <Image src={redMoth} width={100} alt="" />
@@ -56,6 +57,5 @@ import Icon from './Icon.astro';
     h3 { margin: 2.7em 0 0.7em; }
     p { max-width: 440px; }
     .button { margin-top: 1em; min-width: 0; padding-inline: 1.5em; min-height: 3.2em; }
-    button:disabled { margin-top: 3em; }
   }
 </style>
