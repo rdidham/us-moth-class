@@ -21,9 +21,8 @@ function isInvite(value) {
   }
 }
 
-export async function onRequest({ request, env }) {
+export async function handleWhatsApp(request, env, site) {
   if (request.method !== 'POST') return reply(405);
-  const site = new URL(request.url);
   if (request.headers.get('Origin') !== site.origin) return reply(403);
   if (request.headers.get('Content-Type')?.split(';')[0] !== 'application/json') return reply(415);
   if (Number(request.headers.get('Content-Length')) > 4096) return reply(413);

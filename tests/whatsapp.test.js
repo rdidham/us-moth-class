@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { onRequest } from '../functions/api/whatsapp.js';
+import worker from '../worker/index.js';
 
 const origin = 'https://www.usmothclass.com';
 const env = {
@@ -10,15 +10,24 @@ const env = {
 const valid = { success: true, hostname: 'www.usmothclass.com', action: 'whatsapp_join' };
 
 function request({ method = 'POST', headers, body = '{"token":"test-token"}', config = env } = {}) {
-  return onRequest({
-    env: config,
-    request: new Request(origin + '/api/whatsapp', {
-      method,
-      headers: { Origin: origin, 'Content-Type': 'application/json', ...headers },
-      body: method === 'GET' ? undefined : body,
-    }),
-  });
+  return worker.fetch(new Request(origin + '/api/whatsapp', {
+    method,
+    headers: { Origin: origin, 'Content-Type': 'application/json', ...headers },
+    body: method === 'GET' ? undefined : body,
+  }), config);
 }
+
+test('requests outside the WhatsApp endpoint use the static assets binding', async () => {
+  for (const path of ['/', '/_astro/image.webp', '/api/whatsapp-other', '/missing']) {
+    const req = new Request(origin + path);
+    const asset = new Response('asset', { status: path === '/missing' ? 404 : 200 });
+    const ASSETS = { fetch(input) {
+      assert.equal(input, req);
+      return asset;
+    } };
+    assert.equal(await worker.fetch(req, { ASSETS }), asset);
+  }
+});
 
 async function expectDenied(response, code) {
   assert.equal(response.status, code);
