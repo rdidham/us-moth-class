@@ -53,3 +53,4 @@ Anyone who has the link can share it outside the site. Reset compromised invites
 - Keep source photographs and logos in `static/`. Astro generates optimized variants at build time. The fonts and Font Awesome icons are also bundled locally.
 - The WhatsApp icons lead to the class resources. The **Join Group** button and email fallback live in `src/components/JoinGroup.astro`.
 - The contact form in `src/components/Contact.astro` opens a draft in the visitor’s mail app. It does not store or send submissions.
+
